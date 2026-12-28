@@ -16,6 +16,31 @@ impl LoginConfigHandler {
         true
     }
 
+    pub(super) fn reject_password(&mut self) {
+        // A late error after login must not invalidate an established session.
+        // Session::reconnect resets peer_info before sending another login.
+        if self.peer_info.is_some() {
+            return;
+        }
+        let rejected = std::mem::take(&mut self.password);
+        if self.password_source != super::PasswordSource::PeerConfig {
+            return;
+        }
+        self.password_source = super::PasswordSource::Undefined;
+        if self.skips_saved_password() || rejected.is_empty() || self.id.is_empty() {
+            return;
+        }
+
+        // A second session may already have replaced this device's saved password.
+        let mut current = self.load_config();
+        if current.password == rejected {
+            current.password.clear();
+            current.store(&self.id);
+        }
+        self.config.password = current.password;
+        // Keep the existing remember choice for the retry. Only success persists it.
+    }
+
     pub(crate) fn skips_saved_password(&self) -> bool {
         self.login_method != LoginMethod::Automatic
     }
@@ -272,6 +297,63 @@ mod tests {
         assert_eq!(saved, config.password);
     }
 
+    #[test]
+    fn timeout_empty_password_and_second_factor_do_not_forget_the_saved_password() {
+        let session = Session::<FlutterHandler>::default();
+        let id = format!("timeout-{}", uuid::Uuid::new_v4());
+        let mut config = PeerConfig::default();
+        config.password = vec![3; 32];
+        config.store(&id);
+        for err in [
+            "Connection timed out",
+            client::LOGIN_MSG_PASSWORD_EMPTY,
+            client::LOGIN_MSG_2FA_WRONG,
+        ] {
+            {
+                let mut lc = session.lc.write().unwrap();
+                lc.id = id.clone();
+                lc.config = config.clone();
+                lc.password = config.password.clone();
+                lc.password_source = client::PasswordSource::PeerConfig;
+            }
+            client::handle_login_error(session.lc.clone(), err, &session);
+            assert_eq!(PeerConfig::load(&id).password, config.password);
+            assert_eq!(session.lc.read().unwrap().config.password, config.password);
+        }
+        PeerConfig::remove(&id);
+    }
+
+    #[test]
+    fn rejected_manual_approval_and_stale_attempts_preserve_current_credentials() {
+        let mut lc = client::LoginConfigHandler::default();
+        lc.id = format!("stale-{}", uuid::Uuid::new_v4());
+        lc.config.password = vec![4; 32];
+        lc.config.store(&lc.id);
+        for source in [
+            client::PasswordSource::Undefined,
+            client::PasswordSource::SharedAb("example".into()),
+            client::PasswordSource::PersonalAb(vec![4; 32]),
+        ] {
+            lc.password_source = source;
+            lc.password = lc.config.password.clone();
+            lc.reject_password();
+            assert_eq!(PeerConfig::load(&lc.id).password, vec![4; 32]);
+        }
+        let mut newer = lc.config.clone();
+        newer.password = vec![5; 32];
+        newer.store(&lc.id);
+        lc.password_source = client::PasswordSource::PeerConfig;
+        lc.password = lc.config.password.clone();
+        lc.reject_password();
+        assert_eq!(lc.config.password, newer.password);
+        assert!(lc.set_login_method("request-approval"));
+        lc.password_source = client::PasswordSource::PeerConfig;
+        lc.password = newer.password.clone();
+        lc.reject_password();
+        assert_eq!(PeerConfig::load(&lc.id).password, newer.password);
+        PeerConfig::remove(&lc.id);
+    }
+
     #[tokio::test]
     async fn direct_retry_replaces_only_the_rejected_address_after_success() {
         let wifi = format!("wifi-{}", uuid::Uuid::new_v4());
@@ -312,11 +394,19 @@ mod tests {
             .await
         );
         let rejected = received_password(&mut peer).await;
+        assert!(!rejected.is_empty());
         assert!(client::handle_login_error(
             session.lc.clone(),
             client::LOGIN_MSG_PASSWORD_WRONG,
             &session
         ));
+        assert!(PeerConfig::load(&wifi).password.is_empty());
+        assert_eq!(PeerConfig::load(&wired).password, vec![2; 32]);
+        {
+            let lc = session.lc.read().unwrap();
+            assert!(lc.password.is_empty() && lc.config.password.is_empty());
+            assert!(lc.remember);
+        }
         client::handle_login_from_ui(
             session.lc.clone(),
             String::new(),
@@ -330,7 +420,7 @@ mod tests {
         .unwrap();
         let accepted = received_password(&mut peer).await;
         assert_ne!(rejected, accepted);
-        assert_eq!(PeerConfig::load(&wifi).password, vec![1; 32]);
+        assert!(PeerConfig::load(&wifi).password.is_empty());
         session
             .lc
             .write()
@@ -338,6 +428,7 @@ mod tests {
             .handle_peer_info(&PeerInfo::default());
         let saved = PeerConfig::load(&wifi);
         assert_eq!(saved.options["alias"], "example-wifi");
+        assert!(!saved.password.is_empty());
         assert_ne!(saved.password, vec![1; 32]);
         assert_eq!(PeerConfig::load(&wired).password, vec![2; 32]);
         let next = Session::<FlutterHandler>::default();
@@ -363,8 +454,37 @@ mod tests {
             .await
         );
         let replayed = received_password(&mut peer).await;
+        assert_eq!(accepted, replayed);
+
+        // A drop and reconnect can reuse either a newly remembered password
+        // or one that was loaded when the session started.
+        for current in [&session, &next] {
+            saved.store(&wifi);
+            {
+                let mut lc = current.lc.write().unwrap();
+                lc.peer_info = Some(PeerInfo::default());
+                lc.handle_peer_info(&PeerInfo::default());
+                lc.reject_password();
+                assert_eq!(PeerConfig::load(&wifi).password, saved.password);
+                lc.peer_info = None;
+            }
+            assert!(
+                client::handle_hash(
+                    current.lc.clone(),
+                    "",
+                    challenge(),
+                    current,
+                    &mut Default::default(),
+                    &mut stream
+                )
+                .await
+            );
+            assert_eq!(received_password(&mut peer).await, accepted);
+            current.lc.write().unwrap().reject_password();
+            assert!(PeerConfig::load(&wifi).password.is_empty());
+            assert_eq!(PeerConfig::load(&wired).password, vec![2; 32]);
+        }
         PeerConfig::remove(&wifi);
         PeerConfig::remove(&wired);
-        assert_eq!(accepted, replayed);
     }
 }

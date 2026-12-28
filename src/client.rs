@@ -2794,6 +2794,7 @@ impl VideoHandler {
 // The source of sent password
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 enum PasswordSource {
+    PeerConfig,
     PersonalAb(Vec<u8>),
     SharedAb(String),
     Undefined,
@@ -3772,6 +3773,15 @@ impl LoginConfigHandler {
         }
         // no matter if change, for update file time
         self.save_config(config);
+        // Reconnect reuses the last successful password without reloading the peer.
+        if remember
+            && !self.skips_saved_password()
+            && self.password_source == PasswordSource::Undefined
+            && !password.is_empty()
+            && self.config.password == password
+        {
+            self.password_source = PasswordSource::PeerConfig;
+        }
         self.supported_encoding = pi.encoding.clone().unwrap_or_default();
         log::info!("peer info supported_encoding:{:?}", self.supported_encoding);
     }
@@ -4603,7 +4613,7 @@ pub fn handle_login_error(
         interface.msgbox("input-password", "Password Required", "", "");
         true
     } else if err == LOGIN_MSG_PASSWORD_WRONG {
-        lc.write().unwrap().password = Default::default();
+        lc.write().unwrap().reject_password();
         interface.msgbox("re-input-password", err, "Do you want to enter again?", "");
         true
     } else if err == LOGIN_MSG_2FA_WRONG || err == REQUIRE_2FA {
@@ -4804,7 +4814,7 @@ pub async fn handle_hash(
     if password.is_empty() {
         password = lc.read().unwrap().config.password.clone();
         if !password.is_empty() {
-            lc.write().unwrap().password_source = Default::default();
+            lc.write().unwrap().password_source = PasswordSource::PeerConfig;
         }
     }
     // personal ab password
@@ -4955,7 +4965,7 @@ pub async fn handle_login_from_ui(
         if password2.is_empty() {
             password2 = lc.read().unwrap().config.password.clone();
             if !password2.is_empty() {
-                lc.write().unwrap().password_source = Default::default();
+                lc.write().unwrap().password_source = PasswordSource::PeerConfig;
             }
         }
         password2
