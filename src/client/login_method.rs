@@ -271,4 +271,100 @@ mod tests {
         PeerConfig::remove(&id);
         assert_eq!(saved, config.password);
     }
+
+    #[tokio::test]
+    async fn direct_retry_replaces_only_the_rejected_address_after_success() {
+        let wifi = format!("wifi-{}", uuid::Uuid::new_v4());
+        let wired = format!("wired-{}", uuid::Uuid::new_v4());
+        let mut config = PeerConfig::default();
+        config.password = vec![1; 32];
+        config.options.insert("alias".into(), "example-wifi".into());
+        config.store(&wifi);
+        config.password = vec![2; 32];
+        config.store(&wired);
+        let session = Session::<FlutterHandler>::default();
+        session.lc.write().unwrap().initialize(
+            wifi.clone(),
+            ConnType::DEFAULT_CONN,
+            None,
+            false,
+            None,
+            None,
+            None,
+            "",
+        );
+        let (mut stream, mut peer) = connection().await;
+        let mut trust = Default::default();
+        let challenge = || Hash {
+            salt: "local-test".into(),
+            challenge: "test-only".into(),
+            ..Default::default()
+        };
+        assert!(
+            client::handle_hash(
+                session.lc.clone(),
+                "",
+                challenge(),
+                &session,
+                &mut trust,
+                &mut stream
+            )
+            .await
+        );
+        let rejected = received_password(&mut peer).await;
+        assert!(client::handle_login_error(
+            session.lc.clone(),
+            client::LOGIN_MSG_PASSWORD_WRONG,
+            &session
+        ));
+        client::handle_login_from_ui(
+            session.lc.clone(),
+            String::new(),
+            String::new(),
+            r"  example\\test\x  ".into(),
+            true,
+            &mut trust,
+            &mut stream,
+        )
+        .await
+        .unwrap();
+        let accepted = received_password(&mut peer).await;
+        assert_ne!(rejected, accepted);
+        assert_eq!(PeerConfig::load(&wifi).password, vec![1; 32]);
+        session
+            .lc
+            .write()
+            .unwrap()
+            .handle_peer_info(&PeerInfo::default());
+        let saved = PeerConfig::load(&wifi);
+        assert_eq!(saved.options["alias"], "example-wifi");
+        assert_ne!(saved.password, vec![1; 32]);
+        assert_eq!(PeerConfig::load(&wired).password, vec![2; 32]);
+        let next = Session::<FlutterHandler>::default();
+        next.lc.write().unwrap().initialize(
+            wifi.clone(),
+            ConnType::DEFAULT_CONN,
+            None,
+            false,
+            None,
+            None,
+            None,
+            "",
+        );
+        assert!(
+            client::handle_hash(
+                next.lc.clone(),
+                "",
+                challenge(),
+                &next,
+                &mut Default::default(),
+                &mut stream
+            )
+            .await
+        );
+        let replayed = received_password(&mut peer).await;
+        PeerConfig::remove(&wifi);
+        PeerConfig::remove(&wired);
+        assert_eq!(accepted, replayed);
+    }
 }

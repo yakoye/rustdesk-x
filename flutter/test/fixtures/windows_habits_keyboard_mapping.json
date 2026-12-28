@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "enabled": true,
+  "modifiers": [
+    {
+      "source": "ctrl_left",
+      "target": "command_left"
+    },
+    {
+      "source": "ctrl_right",
+      "target": "command_right"
+    },
+    {
+      "source": "win_left",
+      "target": "option_left"
+    },
+    {
+      "source": "win_right",
+      "target": "option_right"
+    },
+    {
+      "source": "alt_left",
+      "target": "ctrl_left"
+    },
+    {
+      "source": "alt_right",
+      "target": "ctrl_right"
+    },
+    {
+      "source": "shift_left",
+      "target": "shift_left"
+    },
+    {
+      "source": "shift_right",
+      "target": "shift_right"
+    }
+  ],
+  "keys": [
+    {
+      "source": "home",
+      "target": [
+        "command_left",
+        "left"
+      ]
+    },
+    {
+      "source": "end",
+      "target": [
+        "command_left",
+        "right"
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "source": "home",
+      "modifiers": [
+        "shift"
+      ],
+      "target": [
+        "command_left",
+        "shift_left",
+        "left"
+      ]
+    },
+    {
+      "source": "end",
+      "modifiers": [
+        "shift"
+      ],
+      "target": [
+        "command_left",
+        "shift_left",
+        "right"
+      ]
+    },
+    {
+      "source": "home",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "command_left",
+        "up"
+      ]
+    },
+    {
+      "source": "end",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "command_left",
+        "down"
+      ]
+    },
+    {
+      "source": "home",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "target": [
+        "command_left",
+        "shift_left",
+        "up"
+      ]
+    },
+    {
+      "source": "end",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "target": [
+        "command_left",
+        "shift_left",
+        "down"
+      ]
+    },
+    {
+      "source": "tab",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "ctrl_left",
+        "tab"
+      ]
+    },
+    {
+      "source": "tab",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "target": [
+        "ctrl_left",
+        "shift_left",
+        "tab"
+      ]
+    },
+    {
+      "source": "tab",
+      "modifiers": [
+        "alt"
+      ],
+      "target": [
+        "command_left",
+        "tab"
+      ]
+    },
+    {
+      "source": "tab",
+      "modifiers": [
+        "alt",
+        "shift"
+      ],
+      "target": [
+        "command_left",
+        "shift_left",
+        "tab"
+      ]
+    },
+    {
+      "source": "tab",
+      "modifiers": [
+        "ctrl",
+        "alt"
+      ],
+      "target": [
+        "command_left",
+        "tab"
+      ]
+    },
+    {
+      "source": "f4",
+      "modifiers": [
+        "alt"
+      ],
+      "target": [
+        "command_left",
+        "q"
+      ]
+    },
+    {
+      "source": "f4",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "command_left",
+        "w"
+      ]
+    },
+    {
+      "source": "y",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "command_left",
+        "shift_left",
+        "z"
+      ]
+    },
+    {
+      "source": "left",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "option_left",
+        "left"
+      ]
+    },
+    {
+      "source": "left",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "target": [
+        "option_left",
+        "shift_left",
+        "left"
+      ]
+    },
+    {
+      "source": "right",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "option_left",
+        "right"
+      ]
+    },
+    {
+      "source": "right",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "target": [
+        "option_left",
+        "shift_left",
+        "right"
+      ]
+    },
+    {
+      "source": "up",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "option_left",
+        "up"
+      ]
+    },
+    {
+      "source": "up",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "target": [
+        "option_left",
+        "shift_left",
+        "up"
+      ]
+    },
+    {
+      "source": "down",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "option_left",
+        "down"
+      ]
+    },
+    {
+      "source": "down",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "target": [
+        "option_left",
+        "shift_left",
+        "down"
+      ]
+    },
+    {
+      "source": "backspace",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "option_left",
+        "backspace"
+      ]
+    },
+    {
+      "source": "delete",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "option_left",
+        "delete"
+      ]
+    },
+    {
+      "source": "insert",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "command_left",
+        "c"
+      ]
+    },
+    {
+      "source": "insert",
+      "modifiers": [
+        "shift"
+      ],
+      "target": [
+        "command_left",
+        "v"
+      ]
+    },
+    {
+      "source": "page_up",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "ctrl_left",
+        "shift_left",
+        "tab"
+      ]
+    },
+    {
+      "source": "page_down",
+      "modifiers": [
+        "ctrl"
+      ],
+      "target": [
+        "ctrl_left",
+        "tab"
+      ]
+    },
+    {
+      "source": "left",
+      "modifiers": [
+        "alt"
+      ],
+      "target": [
+        "command_left",
+        "left"
+      ]
+    },
+    {
+      "source": "right",
+      "modifiers": [
+        "alt"
+      ],
+      "target": [
+        "command_left",
+        "right"
+      ]
+    }
+  ]
+}

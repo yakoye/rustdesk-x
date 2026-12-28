@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "enabled": true,
+  "modifiers": [
+    {"source": "ctrl_left", "target": "ctrl_left"},
+    {"source": "ctrl_right", "target": "ctrl_right"},
+    {"source": "win_left", "target": "option_left"},
+    {"source": "win_right", "target": "option_right"},
+    {"source": "alt_left", "target": "command_left"},
+    {"source": "alt_right", "target": "command_right"},
+    {"source": "shift_left", "target": "shift_left"},
+    {"source": "shift_right", "target": "shift_right"}
+  ],
+  "keys": [
+    {"source": "home", "target": ["command_left", "left"]},
+    {"source": "end", "target": ["command_left", "right"]}
+  ],
+  "shortcuts": [
+    {"source": "home", "modifiers": ["shift"], "target": ["command_left", "shift_left", "left"]},
+    {"source": "end", "modifiers": ["shift"], "target": ["command_left", "shift_left", "right"]},
+    {"source": "home", "modifiers": ["ctrl"], "target": ["command_left", "up"]},
+    {"source": "end", "modifiers": ["ctrl"], "target": ["command_left", "down"]},
+    {"source": "home", "modifiers": ["ctrl", "shift"], "target": ["command_left", "shift_left", "up"]},
+    {"source": "end", "modifiers": ["ctrl", "shift"], "target": ["command_left", "shift_left", "down"]}
+  ]
+}

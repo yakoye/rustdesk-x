@@ -638,6 +638,13 @@ fn displays_to_msg(displays: Vec<DisplayInfo>) -> Message {
     };
     pi.displays = displays.clone();
 
+    #[cfg(target_os = "macos")]
+    {
+        pi.platform_additions = serde_json::to_string(
+            &crate::platform::macos::headless_display::platform_additions(),
+        ).unwrap_or_default();
+    }
+
     #[cfg(windows)]
     if crate::platform::is_installed() {
         let m = crate::virtual_display_manager::get_platform_additions();
@@ -702,6 +709,12 @@ pub fn check_displays_changed() -> ResultType<()> {
 fn get_displays_msg() -> Option<Message> {
     let displays = SYNC_DISPLAYS.lock().unwrap().get_update_sync_displays()?;
     Some(displays_to_msg(displays))
+}
+
+#[cfg(target_os = "macos")]
+pub fn refresh_headless_display_state() {
+    // A saved toggle can change without a hotplug, e.g. while ToDesk is active.
+    SYNC_DISPLAYS.lock().unwrap().is_synced = false;
 }
 
 fn run(sp: EmptyExtraFieldService) -> ResultType<()> {
@@ -994,6 +1007,8 @@ fn no_displays(displays: &Vec<Display>) -> bool {
 #[inline]
 #[cfg(not(windows))]
 pub fn try_get_displays() -> ResultType<Vec<Display>> {
+    #[cfg(target_os = "macos")]
+    crate::platform::macos::headless_display::ensure_if_enabled();
     Ok(Display::all()?)
 }
 

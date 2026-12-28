@@ -442,7 +442,13 @@ class _DesktopTabState extends State<DesktopTab>
 
   @override
   void onWindowClose() async {
-    mainWindowClose() async => await windowManager.hide();
+    mainWindowClose() async {
+      if (isMacOS && tabType == DesktopTabType.cm) {
+        await windowManager.minimize();
+      } else {
+        await windowManager.hide();
+      }
+    }
     notMainWindowClose(WindowController windowController) async {
       if (controller.length != 0) {
         debugPrint("close not empty multiwindow from taskbar");
@@ -481,7 +487,8 @@ class _DesktopTabState extends State<DesktopTab>
 
     // hide window on close
     if (isMainWindow) {
-      if (rustDeskWinManager.getActiveWindows().contains(kMainWindowId)) {
+      if (!isMacOS &&
+          rustDeskWinManager.getActiveWindows().contains(kMainWindowId)) {
         await rustDeskWinManager.unregisterActiveWindow(kMainWindowId);
       }
       if (await _isLinuxWindowClosed()) return;
@@ -497,25 +504,24 @@ class _DesktopTabState extends State<DesktopTab>
       }
     } else {
       // it's safe to hide the subwindow
-      final controller = WindowController.fromWindowId(kWindowId!);
+      final windowController = WindowController.fromWindowId(kWindowId!);
       if (isMacOS) {
-        // onWindowClose() maybe called multiple times because of loopCloseWindow() in remote_tab_page.dart.
-        // use ??=  to make sure the value is set on first call.
-
-        if (await onWindowCloseButton?.call() ?? true) {
-          if (await controller.isFullScreen()) {
-            await controller.setFullscreen(false);
-            stateGlobal.setFullscreen(false, procWnd: false);
-            await macOSWindowClose(
-              () async => await controller.isFullScreen(),
-              () async => await notMainWindowClose(controller),
-            );
-          } else {
-            await notMainWindowClose(controller);
-          }
+        // A hidden live session must stay active, not become a reusable window.
+        final closeFunc = controller.length > 0
+            ? windowController.hide
+            : () async => await notMainWindowClose(windowController);
+        if (await windowController.isFullScreen()) {
+          await windowController.setFullscreen(false);
+          stateGlobal.setFullscreen(false, procWnd: false);
+          await macOSWindowClose(
+            () async => await windowController.isFullScreen(),
+            closeFunc,
+          );
+        } else {
+          await closeFunc();
         }
       } else {
-        await notMainWindowClose(controller);
+        await notMainWindowClose(windowController);
       }
     }
     super.onWindowClose();

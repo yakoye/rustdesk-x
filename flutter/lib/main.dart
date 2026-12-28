@@ -290,6 +290,9 @@ void runMultiWindow(
 
 void runConnectionManagerScreen() async {
   await initEnv(kAppTypeConnectionManager);
+  if (isMacOS) {
+    await windowManager.setPreventClose(true);
+  }
   _runApp(
     '',
     const DesktopServerPage(),

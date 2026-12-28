@@ -940,10 +940,13 @@ void wrongPasswordDialog(SessionID sessionId,
 }
 
 void enterPasswordDialog(
-    SessionID sessionId, OverlayDialogManager dialogManager) async {
+    SessionID sessionId, OverlayDialogManager dialogManager,
+    {String? address, bool rejected = false}) async {
   await _connectDialog(
     sessionId,
     dialogManager,
+    address: address,
+    rejected: rejected,
     passwordController: TextEditingController(),
   );
 }
@@ -976,12 +979,15 @@ void enterUserLoginAndPasswordDialog(SessionID sessionId,
 _connectDialog(
   SessionID sessionId,
   OverlayDialogManager dialogManager, {
+  String? address,
+  bool rejected = false,
   TextEditingController? osUsernameController,
   TextEditingController? osPasswordController,
   TextEditingController? passwordController,
   String? osAccountDescTip,
   bool waitForAccept = false,
 }) async {
+  var submitted = false;
   final errUsername = ''.obs;
   var rememberPassword = false;
   if (passwordController != null) {
@@ -989,6 +995,10 @@ _connectDialog(
         await bind.sessionGetRemember(sessionId: sessionId) ?? false;
   }
   if (osUsernameController != null) {
+    if (isWindows || isMacOS) {
+      osUsernameController.text = await bind.sessionGetPeerOption(
+          sessionId: sessionId, name: 'direct-peer-username');
+    }
     osUsernameController.addListener(() {
       if (errUsername.value.isNotEmpty) {
         errUsername.value = '';
@@ -1013,14 +1023,16 @@ _connectDialog(
       }
       final osUsername = osUsernameController?.text.trim() ?? '';
       final osPassword = osPasswordController?.text.trim() ?? '';
-      final password = passwordController?.text.trim() ?? '';
-      if (passwordController != null && password.isEmpty) return;
-      gFFI.login(
-        osUsername,
-        osPassword,
-        sessionId,
-        password,
-        rememberPassword,
+      final raw = passwordController?.text ?? '';
+      final password = address == null ? raw.trim() : raw;
+      if (submitted || (passwordController != null && password.isEmpty)) return;
+      submitted = true;
+      bind.sessionLogin(
+        osUsername: osUsername,
+        osPassword: osPassword,
+        sessionId: sessionId,
+        password: password,
+        remember: rememberPassword,
       );
       close();
       if (waitForAccept) {
@@ -1110,7 +1122,11 @@ _connectDialog(
       }
       return Column(
         children: [
+          if (address != null) descWidget(address),
           descWidget(translate('verify_rustdesk_password_tip')),
+          if (rejected)
+            Text(translate('Wrong Password'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
           PasswordWidget(
             controller: passwordController,
             autoFocus: osUsernameController == null,

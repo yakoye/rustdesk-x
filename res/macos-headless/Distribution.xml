@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>RustDesk Headless Display v1.1 rc3</title>
+  <options customize="never" hostArchitectures="arm64" rootVolumeOnly="true"/>
+  <allowed-os-versions><os-version min="12.3"/></allowed-os-versions>
+  <choices-outline><line choice="headless"/></choices-outline>
+  <choice id="headless" visible="false"><pkg-ref id="com.rustdesk.headless-display"/></choice>
+  <pkg-ref id="com.rustdesk.headless-display" version="1.1.0.3" onConclusion="none">rustdesk-headless-component.pkg</pkg-ref>
+</installer-gui-script>

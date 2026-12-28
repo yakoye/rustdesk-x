@@ -23,6 +23,7 @@ import '../../models/platform_model.dart';
 import '../../common/shared_state.dart';
 import './popup_menu.dart';
 import './kb_layout_type_chooser.dart';
+import './custom_keyboard_mapping.dart';
 import 'package:flutter_hbb/utils/scale.dart';
 import 'package:flutter_hbb/common/widgets/custom_scale_base.dart';
 
@@ -2589,6 +2590,14 @@ class _KeyboardMenu extends StatelessWidget {
               keyboardMode(),
               localKeyboardType(),
               inputSource(),
+              if (isWindows && pi.platform == kPeerPlatformMacOS)
+                MenuButton(
+                  child: Text(translate('Custom keyboard mapping')),
+                  onPressed: ffiModel.viewOnly
+                      ? null
+                      : () => showCustomKeyboardMapping(ffi),
+                  ffi: ffi,
+                ),
               Divider(),
               viewMode(),
               if ([kPeerPlatformWindows, kPeerPlatformMacOS, kPeerPlatformLinux]

@@ -81,6 +81,9 @@ lazy_static::lazy_static! {
 }
 
 pub mod shortcuts;
+pub mod mapping;
+#[cfg(all(windows, feature = "flutter"))]
+pub mod mapping_runtime;
 
 pub mod client {
     use super::*;
@@ -384,9 +387,19 @@ pub mod client {
             || get_peer_platform().to_lowercase(),
             send_key_event,
         ) {
+            #[cfg(windows)]
+            if let Some(session) = crate::flutter::get_cur_session() {
+                session.release_custom_keys();
+            }
             return;
         }
 
+        #[cfg(all(windows, feature = "flutter"))]
+        if crate::flutter::sessions::get_session_by_session_id(&crate::flutter::get_cur_session_id())
+            .is_some_and(|session| session.custom_key_event(keyboard_mode, event))
+        {
+            return;
+        }
         let keyboard_mode = get_keyboard_mode_enum(keyboard_mode);
         if is_long_press(&event) {
             return;

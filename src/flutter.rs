@@ -1694,10 +1694,20 @@ pub fn get_cur_peer_id() -> String {
 }
 
 pub fn set_cur_session_id(session_id: SessionID) {
-    let mut current = CUR_SESSION_ID.write().unwrap();
-    if *current != session_id {
-        crate::keyboard::shortcuts::transfer_released_modifiers(&current, &session_id);
-        *current = session_id;
+    let _previous = {
+        let mut current = CUR_SESSION_ID.write().unwrap();
+        let previous = *current;
+        if *current != session_id {
+            crate::keyboard::shortcuts::transfer_released_modifiers(&current, &session_id);
+            *current = session_id;
+        }
+        previous
+    };
+    #[cfg(windows)]
+    if _previous != session_id {
+        if let Some(session) = sessions::get_session_by_session_id(&_previous) {
+            session.release_custom_keys();
+        }
     }
 }
 

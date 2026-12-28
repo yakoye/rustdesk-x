@@ -1945,6 +1945,10 @@ class RustdeskImpl {
     throw UnimplementedError("mainGetCommon");
   }
 
+  Future<String> mainEditDirectPeer({required String request, dynamic hint}) async {
+    return 'failed';
+  }
+
   String mainGetCommonSync({required String key, dynamic hint}) {
     const prefix = 'resolve-api-server:';
     if (key.startsWith(prefix)) {

@@ -1669,6 +1669,16 @@ pub fn main_set_peer_alias(id: String, alias: String) {
     set_peer_option(id, "alias".to_owned(), alias)
 }
 
+pub fn main_edit_direct_peer(request: String) -> String {
+    #[cfg(any(windows, target_os = "macos"))]
+    return crate::direct_peer::edit(&request).to_owned();
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = request;
+        "failed".to_owned()
+    }
+}
+
 pub fn main_get_new_stored_peers() -> String {
     let peers: Vec<String> = config::NEW_STORED_PEER_CONFIG
         .lock()

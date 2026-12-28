@@ -36,6 +36,14 @@ RustDesk welcomes contribution from everyone. See [CONTRIBUTING.md](docs/CONTRIB
     alt="Get it on Flathub"
     height="80">](https://flathub.org/apps/com.rustdesk.RustDesk)
 
+## RustDesk X desktop customizations
+
+This fork adds Windows-to-macOS keyboard profiles, configurable navigation keys, and per-device settings. See the [keyboard preset table](docs/design/keyboard-habit-presets.md).
+
+On Windows and macOS, use **Edit connection details** on a recent or favorite direct connection to change its address and username. The username prefills OS login where applicable. RustDesk passwords are stored separately per address. A rejected password opens a retry prompt showing the destination.
+
+On macOS, closing the main window hides it. Closing the connection manager minimizes it and keeps sessions active. The optional headless virtual display provides selectable resolutions for Macs without a physical monitor.
+
 ## Dependencies
 
 Desktop versions use Flutter or Sciter (deprecated) for GUI. This tutorial is for Sciter only, since it is easier and more friendly to start. Check out our [CI](https://github.com/rustdesk/rustdesk/blob/master/.github/workflows/flutter-build.yml) for building the Flutter version.

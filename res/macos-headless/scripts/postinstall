@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+# Offline target installs load the agent on the user's next graphical login.
+if [ "${3:-/}" = / ]; then
+  uid="$(/usr/bin/stat -f %u /dev/console)"
+  if [ "$uid" -ge 501 ] && /bin/launchctl print "gui/$uid" >/dev/null 2>&1; then
+    label="gui/$uid/com.rustdesk.headless-display"
+    if /bin/launchctl print "$label" >/dev/null 2>&1; then
+      /bin/launchctl bootout "$label"
+    fi
+    /bin/launchctl bootstrap "gui/$uid" /Library/LaunchAgents/com.rustdesk.headless-display.plist
+  fi
+fi

@@ -27,6 +27,18 @@ class AppDelegate: FlutterAppDelegate {
         }
         return true
     }
+
+    override func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            for window in sender.windows where window.canBecomeMain {
+                if window.isMiniaturized {
+                    window.deminiaturize(nil)
+                }
+                window.makeKeyAndOrderFront(nil)
+            }
+        }
+        return true
+    }
     
     override func applicationDidFinishLaunching(_ aNotification: Notification) {
         launched = true;

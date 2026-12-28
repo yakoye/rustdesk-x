@@ -25,6 +25,13 @@ fn build_mac() {
     }
     b.flag("-std=c++17").file(file).compile("macos");
     println!("cargo:rerun-if-changed={}", file);
+    let headless = "src/platform/macos/headless_display.mm";
+    cc::Build::new()
+        .flag("-std=c++17")
+        .flag("-fobjc-arc")
+        .file(headless)
+        .compile("macos_headless");
+    println!("cargo:rerun-if-changed={}", headless);
 }
 
 #[cfg(all(windows, feature = "inline"))]

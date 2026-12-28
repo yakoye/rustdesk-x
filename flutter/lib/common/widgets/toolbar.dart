@@ -10,6 +10,7 @@ import 'package:flutter_hbb/common/widgets/login.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/remote_toolbar.dart';
 import 'package:flutter_hbb/models/model.dart';
+import 'package:flutter_hbb/models/macos_headless_display.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/shortcut_model.dart';
 import 'package:flutter_hbb/utils/multi_window_manager.dart';
@@ -1496,6 +1497,11 @@ void registerToolbarShortcuts(BuildContext context, String id, FFI ffi) {
 }
 
 bool showVirtualDisplayMenu(FFI ffi) {
+  if (ffi.ffiModel.pi.platform == kPeerPlatformMacOS) {
+    return MacOSHeadlessDisplay.parse(
+            ffi.ffiModel.pi.platformAdditions[macOSHeadlessDisplayKey])
+        .available;
+  }
   if (ffi.ffiModel.pi.platform != kPeerPlatformWindows) {
     return false;
   }
@@ -1518,6 +1524,26 @@ List<Widget> getVirtualDisplayMenuChildren(
     return [];
   }
   final pi = ffi.ffiModel.pi;
+  if (pi.platform == kPeerPlatformMacOS) {
+    final state = MacOSHeadlessDisplay.parse(
+        pi.platformAdditions[macOSHeadlessDisplayKey]);
+    return [
+      CkbMenuButton(
+        value: state.enabled,
+        onChanged:
+            !state.canToggle || !ffi.ffiModel.keyboard || ffi.ffiModel.viewOnly
+                ? null
+                : (bool? value) async {
+                    if (value == null) return;
+                    await bind.sessionToggleVirtualDisplay(
+                        sessionId: ffi.sessionId, index: 0, on: value);
+                    clickCallBack?.call();
+                  },
+        ffi: ffi,
+        child: Text(translate('Virtual display')),
+      )
+    ];
+  }
   final privacyModeState = PrivacyModeState.find(id);
   if (pi.isRustDeskIdd) {
     final virtualDisplays = ffi.ffiModel.pi.RustDeskVirtualDisplays;

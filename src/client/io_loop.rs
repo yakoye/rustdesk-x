@@ -480,6 +480,9 @@ impl<T: InvokeUiSession> Remote<T> {
             .unwrap()
             .set_disconnected(round);
 
+        #[cfg(all(windows, feature = "flutter"))]
+        if _set_disconnected_ok { self.handler.release_custom_keys(); }
+
         #[cfg(not(target_os = "ios"))]
         if self.handler.is_default() && _set_disconnected_ok {
             // Other sessions may keep the listener running after this one disconnects.
@@ -2363,6 +2366,8 @@ impl<T: InvokeUiSession> Remote<T> {
                         // https://github.com/rustdesk/rustdesk/issues/3703#issuecomment-1474734754
                         match p.permission.enum_value() {
                             Ok(Permission::Keyboard) => {
+                                #[cfg(all(windows, feature = "flutter"))]
+                                if !p.enabled { self.handler.release_custom_keys(); }
                                 *self.handler.server_keyboard_enabled.write().unwrap() = p.enabled;
                                 #[cfg(feature = "flutter")]
                                 #[cfg(not(target_os = "ios"))]

@@ -288,6 +288,12 @@ pub fn get_local_flutter_option(key: String) -> String {
 #[cfg(any(target_os = "android", target_os = "ios", feature = "flutter"))]
 #[inline]
 pub fn set_local_flutter_option(key: String, value: String) {
+    #[cfg(all(windows, feature = "flutter"))]
+    if key == crate::keyboard::mapping_runtime::OPTION {
+        for session in crate::flutter::sessions::get_sessions() {
+            session.release_custom_keys();
+        }
+    }
     LocalConfig::set_flutter_option(key, value);
 }
 
@@ -846,9 +852,16 @@ pub fn discover() {
 #[cfg(feature = "flutter")]
 pub fn peer_to_map(id: String, p: PeerConfig) -> HashMap<&'static str, String> {
     use hbb_common::sodiumoxide::base64;
+    #[cfg(any(windows, target_os = "macos"))]
+    let username = p
+        .options
+        .get(crate::direct_peer::USERNAME_OPTION)
+        .unwrap_or(&p.info.username);
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let username = &p.info.username;
     HashMap::<&str, String>::from_iter([
         ("id", id),
-        ("username", p.info.username.clone()),
+        ("username", username.clone()),
         ("hostname", p.info.hostname.clone()),
         ("platform", p.info.platform.clone()),
         (

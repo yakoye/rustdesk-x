@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "enabled": true,
+  "modifiers": [{"source": "ctrl_left", "target": "command_left"}],
+  "keys": [],
+  "shortcuts": [
+    {"source": "tab", "modifiers": ["ctrl"], "target": ["ctrl_left", "tab"]},
+    {"source": "tab", "modifiers": ["ctrl", "shift"], "target": ["ctrl_left", "shift_left", "tab"]},
+    {"source": "tab", "modifiers": ["ctrl", "alt"], "target": ["command_left", "tab"]},
+    {"source": "left", "modifiers": ["alt"], "target": ["command_left", "left"]},
+    {"source": "right", "modifiers": ["alt"], "target": ["command_left", "right"]},
+    {"source": "f4", "modifiers": ["alt"], "target": ["command_left", "q"]},
+    {"source": "f4", "modifiers": ["ctrl"], "target": ["command_left", "w"]},
+    {"source": "y", "modifiers": ["ctrl"], "target": ["shift_left", "command_left", "z"]},
+    {"source": "f", "modifiers": ["ctrl", "win"], "target": ["ctrl_left", "command_left", "f"]},
+    {"source": "left", "modifiers": ["ctrl"], "target": ["ctrl_left", "left"]},
+    {"source": "right", "modifiers": ["ctrl"], "target": ["ctrl_left", "right"]},
+    {"source": "left", "modifiers": ["ctrl", "alt"], "target": ["ctrl_left", "left"]},
+    {"source": "right", "modifiers": ["ctrl", "alt"], "target": ["ctrl_left", "right"]}
+  ]
+}

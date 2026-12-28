@@ -69,6 +69,8 @@ mod updater;
 
 mod ui_cm_interface;
 mod ui_interface;
+#[cfg(all(feature = "flutter", any(windows, target_os = "macos")))]
+mod direct_peer;
 mod ui_session_interface;
 
 mod hbbs_http;

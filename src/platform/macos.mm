@@ -182,6 +182,8 @@ CFArrayRef getAllModes(CGDirectDisplayID display) {
     return allModes;
 }
 
+extern "C" bool MacHeadlessDisplayModeUsable(CGDirectDisplayID display, CGDisplayModeRef mode);
+
 extern "C" bool MacGetModeNum(CGDirectDisplayID display, uint32_t *numModes) {
     CFArrayRef allModes = getAllModes(display);
     if (allModes == NULL) {
@@ -206,7 +208,8 @@ extern "C" bool MacGetModes(CGDirectDisplayID display, uint32_t *widths, uint32_
     uint32_t realNum = 0;
     for (uint32_t i = 0; i < allModeCount && realNum < max; i++) {
         CGDisplayModeRef mode = (CGDisplayModeRef)CFArrayGetValueAtIndex(allModes, i);
-        if (CGDisplayModeGetRefreshRate(currentMode) == CGDisplayModeGetRefreshRate(mode) &&
+        if (MacHeadlessDisplayModeUsable(display, mode) &&
+            CGDisplayModeGetRefreshRate(currentMode) == CGDisplayModeGetRefreshRate(mode) &&
             bitDepth(currentMode) == bitDepth(mode)) {
             widths[realNum] = (uint32_t)CGDisplayModeGetWidth(mode);
             heights[realNum] = (uint32_t)CGDisplayModeGetHeight(mode);
@@ -274,7 +277,8 @@ extern "C" bool MacSetMode(CGDirectDisplayID display, uint32_t width, uint32_t h
     CGDisplayModeRef fallbackMode = NULL;
     for (int i = 0; i < numModes; i++) {
         CGDisplayModeRef mode = (CGDisplayModeRef)CFArrayGetValueAtIndex(allModes, i);
-        if (width == CGDisplayModeGetWidth(mode) &&
+        if (MacHeadlessDisplayModeUsable(display, mode) &&
+            width == CGDisplayModeGetWidth(mode) &&
             height == CGDisplayModeGetHeight(mode) && 
             CGDisplayModeGetRefreshRate(currentMode) == CGDisplayModeGetRefreshRate(mode) &&
             bitDepth(currentMode) == bitDepth(mode)) {

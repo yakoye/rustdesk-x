@@ -60,6 +60,8 @@ const CHANGE_RESOLUTION_VALID_TIMEOUT_SECS: u64 = 15;
 
 #[derive(Clone, Default)]
 pub struct Session<T: InvokeUiSession> {
+    #[cfg(all(windows, feature = "flutter"))]
+    pub custom_keyboard: Arc<Mutex<keyboard::mapping_runtime::Runtime>>,
     pub password: String,
     pub args: Vec<String>,
     pub lc: Arc<RwLock<LoginConfigHandler>>,
@@ -326,6 +328,8 @@ impl<T: InvokeUiSession> Session<T> {
     }
 
     pub fn save_keyboard_mode(&self, value: String) {
+        #[cfg(all(windows, feature = "flutter"))]
+        self.release_custom_keys();
         self.lc.write().unwrap().save_keyboard_mode(value);
     }
 
@@ -383,6 +387,8 @@ impl<T: InvokeUiSession> Session<T> {
     }
 
     pub fn save_flutter_option(&self, k: String, v: String) {
+        #[cfg(all(windows, feature = "flutter"))]
+        if k == keyboard::mapping_runtime::OPTION { self.release_custom_keys(); }
         self.lc.write().unwrap().save_ui_flutter(k, v);
     }
 
@@ -391,6 +397,8 @@ impl<T: InvokeUiSession> Session<T> {
     }
 
     pub fn toggle_option(&self, name: String) {
+        #[cfg(all(windows, feature = "flutter"))]
+        if name == "view-only" || name == "allow_swap_key" { self.release_custom_keys(); }
         let msg = self.lc.write().unwrap().toggle_option(name.clone());
         #[cfg(all(target_os = "windows", not(feature = "flutter")))]
         if name == keys::OPTION_ENABLE_FILE_COPY_PASTE {
@@ -885,6 +893,8 @@ impl<T: InvokeUiSession> Session<T> {
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub fn leave(&self, keyboard_mode: String) {
+        #[cfg(all(windows, feature = "flutter"))]
+        self.release_custom_keys();
         let session_id = self.lc.read().unwrap().session_id as u128;
         keyboard::client::change_grab_status(GrabState::Wait, &keyboard_mode, session_id);
     }
@@ -1310,6 +1320,8 @@ impl<T: InvokeUiSession> Session<T> {
     }
 
     pub fn reconnect(&self, force_relay: bool) {
+        #[cfg(all(windows, feature = "flutter"))]
+        self.release_custom_keys();
         // 1. If current session is connecting, do not reconnect.
         // 2. If the connection is established, send `Data::Close`.
         // 3. If the connection is disconnected, do nothing.
@@ -1426,6 +1438,8 @@ impl<T: InvokeUiSession> Session<T> {
     }
 
     pub fn close(&self) {
+        #[cfg(all(windows, feature = "flutter"))]
+        self.release_custom_keys();
         self.send(Data::Close);
     }
 
